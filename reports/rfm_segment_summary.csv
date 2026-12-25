@@ -1,0 +1,6 @@
+segment,customers,pct_customers,revenue,pct_revenue,avg_recency_days,avg_frequency,avg_monetary,pct_repeat_buyers
+Champions,15121,16.2,4684084.87,30.38,140.7,1.077,309.77,6.51
+Loyal,7992,8.56,2173569.79,14.1,261.5,1.108,271.97,10.06
+Potential,32901,35.24,2387910.51,15.49,183.5,1.0,72.58,0.05
+At-Risk,21951,23.51,5315158.51,34.47,443.0,1.049,242.14,4.54
+Hibernating,15393,16.49,859050.07,5.57,445.7,1.0,55.81,0.0

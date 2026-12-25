@@ -1,0 +1,54 @@
+# PostgreSQL 18 for the E-Commerce Retention, RFM & Query-Tuning Engine.
+#
+# PostgreSQL 18 note: the official image now keeps PGDATA in a major-version
+# sub-directory (/var/lib/postgresql/18/docker), so the volume is mounted at
+# /var/lib/postgresql (NOT the pre-18 /var/lib/postgresql/data path). Mounting
+# the old path makes the 18.x entrypoint refuse to start.
+
+name: olist-engine
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: olist_pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-olist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-olist}
+      POSTGRES_DB: ${POSTGRES_DB:-olist}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    # Modest, laptop-friendly tuning. jit=off keeps benchmark timings stable;
+    # track_io_timing makes EXPLAIN (BUFFERS) report I/O time.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+      - -c
+      - track_io_timing=on
+      - -c
+      - max_wal_size=2GB
+    shm_size: 512mb
+    healthcheck:
+      # TCP check (-h 127.0.0.1) so "healthy" means the server accepts network
+      # connections, not just the local Unix socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+volumes:
+  pgdata:
